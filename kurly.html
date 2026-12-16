@@ -309,16 +309,16 @@ function grow(el,speed){
 const PKEY=(decodeURIComponent(location.pathname).split('/').pop()||'yourun.html').replace(/\.html$/,'')||'yourun';
 const rank=(s,tw)=>s*10+(tw?tw.charCodeAt(0)-64:0);
 const uRank=u=>rank(+u.dataset.seg,u.dataset.tw||'');
-let cur=-1;
+let cur=-1, maxR=-1;
 function setGrowth(s,tw){
   const r=rank(s,tw); if(r===cur) return; const prev=cur; cur=r;
-  try{const d=JSON.parse(localStorage.getItem('gaji-tree')||'null')||{}; d.young=4; d.rank=d.rank||{}; d.rank[PKEY]=r; localStorage.setItem('gaji-tree',JSON.stringify(d))}catch(e){}
+  try{const d=JSON.parse(localStorage.getItem('gaji-tree')||'null')||{}; d.young=4; d.rank=d.rank||{}; maxR=Math.max(maxR,r,d.rank[PKEY]??-1); d.rank[PKEY]=maxR; localStorage.setItem('gaji-tree',JSON.stringify(d))}catch(e){maxR=Math.max(maxR,r)}
   const focus=units.filter(u=>tw?(+u.dataset.seg===s&&u.dataset.tw===tw):(+u.dataset.seg===s&&u.dataset.role==='main'));
   const stem=units.filter(u=>+u.dataset.seg===s&&u.dataset.role==='main');
   want=frameFor(focus.concat(stem)); if(!view) view=want.map((v,i)=>i===2||i===3?v*1.8:v-want[i+2]*.4||v);
   tags(s,tw);
-  if(r<prev){units.forEach(u=>{if(uRank(u)>r&&!(u.dataset.role==='main'&&+u.dataset.seg<=s)){u.getAnimations().forEach(a=>a.cancel());u.classList.remove('on')}});return}
-  const todo=units.filter(u=>!u.classList.contains('on')&&(+u.dataset.seg<s||(u.dataset.role==='main'&&+u.dataset.seg===s)||uRank(u)<=r));
+  const M=maxR, ms=Math.floor(M/10);
+  const todo=units.filter(u=>!u.classList.contains('on')&&(+u.dataset.seg<ms||(u.dataset.role==='main'&&+u.dataset.seg<=ms)||uRank(u)<=M));
   growing=growing.then(async()=>{
     await new Promise(r=>setTimeout(r,300));
     for(const u of todo){ if(cur<r) return; await grow(u,u.dataset.role==='main'?.3:.45) }
@@ -327,7 +327,7 @@ function setGrowth(s,tw){
 /* 줄기 옆 단계 이름(지금 단계는 검정, 지난 단계는 회색), 잔가지 끝 A. B. */
 function tags(s,tw){
   const g=$('#tags'); g.innerHTML='';
-  for(let k=0;k<=s;k++){
+  for(let k=0;k<=Math.max(s,Math.floor(maxR/10));k++){
     const st=units.filter(u=>+u.dataset.seg===k&&u.dataset.role==='main'); if(!st.length) continue;
     const t=document.createElementNS(NS,'text'), f=st[0], l=st[st.length-1];
     const a=f.getPointAtLength(0), e=l.getPointAtLength(l.getTotalLength()), mx=(a.x+e.x)/2, my=(a.y+e.y)/2;
@@ -340,7 +340,7 @@ function tags(s,tw){
     const off=far+8, tx=mx+nx*off, ty=my+ny*off;
     t.setAttribute('x',tx); t.setAttribute('y',ty+(ny>0.3?6:ny<-0.3?0:3));
     t.setAttribute('text-anchor',Math.abs(nx)<.3?'middle':nx>0?'start':'end');
-    t.setAttribute('font-size','8'); t.setAttribute('fill',k===s?'black':'#AAAAAA'); t.textContent=NAMES[k]; g.appendChild(t);
+    t.setAttribute('font-size','8'); t.setAttribute('fill',k===s?'black':'#AAAAAA'); t.textContent=NAMES[k]; t.dataset.s=k; g.appendChild(t);
     if(k===s) t.animate([{opacity:0},{opacity:1}],{duration:600,delay:400,fill:'backwards'});
   }
   const names=[...new Set(units.filter(u=>+u.dataset.seg===s&&u.dataset.tw).map(u=>u.dataset.tw))];
@@ -371,17 +371,17 @@ $('#hit-left').addEventListener('mousemove',e=>{
     const S=u._s||(u._s=(()=>{const L=u.getTotalLength(),a=[];for(let i=0;i<=16;i++){const p=u.getPointAtLength(L*i/16);a.push([p.x,p.y])}return a})());
     for(const [x,y] of S){const d=Math.hypot(x-q.x,y-q.y); if(d<bd){bd=d;best=u}}}
   const z=camEl.getScreenCTM().a/svg.getScreenCTM().a;
-  hoverU=best&&bd*z<=40?best:null; $('#hit-left').style.cursor=hoverU?'pointer':'';
+  hoverU=best&&bd*z<=40?best:null; $('#hit-left').style.cursor=hoverU||tagAt(e)?'pointer':'';
   if(!best||bd*z>40){scope.style.display='none';return}
   const m=p.matrixTransform(svg.getScreenCTM().inverse());
   const first=scope.style.display!=='block'; scope.style.display='block';
   // 가지 색 그대로 (노란 줄기면 노란 무늬), 가지 방향으로 따라 미끄러지는 표면
-  tex.style.setProperty('--tc',best.getAttribute('stroke')||'#9984FF');
+  tex.style.setProperty('--tc',best.getAttribute('stroke')||MAINC);
   const ang=-30*best.dataset.seg*Math.PI/180, along=q.x*Math.cos(ang)+q.y*Math.sin(ang);
   SC.t={x:Math.min(450,m.x+20),y:m.y-170,rot:-30*best.dataset.seg,pan:-along*4};
   if(first) SC.c={...SC.t};
 });
-const SC={c:null,t:null};
+const SC={c:null,t:null}; const MAINC='#5E297C';
 (function scopeTick(){ if(SC.t&&SC.c){const c=SC.c,t=SC.t;
     for(const k of ['x','y','pan']) c[k]+=(t[k]-c[k])*.18;
     let d=t.rot-c.rot; c.rot+=d*.12;
@@ -390,7 +390,11 @@ const SC={c:null,t:null};
     $('#texpan').setAttribute('transform',`translate(${((c.pan%210)+210)%210-105} 0)`);}
   requestAnimationFrame(scopeTick)})();
 let hoverU=null;
-$('#hit-left').addEventListener('click',()=>{ if(!hoverU||busy) return;
+const tagAt=e=>[...$$('#tags text')].find(t=>{const b=t.getBoundingClientRect();return e.clientX>=b.left-6&&e.clientX<=b.right+6&&e.clientY>=b.top-6&&e.clientY<=b.bottom+6});
+$('#hit-left').addEventListener('click',e=>{ const tg=tagAt(e);
+  if(tg&&!busy){ const sg=tg.dataset.s!==undefined?+tg.dataset.s:cur/10|0, tw=tg.dataset.s!==undefined?'':tg.textContent.replace('.','');
+    let p=PAGES.findIndex(x=>x.s===sg&&(tw?x.tw===tw:true)); const i=STEPS.findIndex(x=>x.p===p); if(i>=0&&i!==at) goto(i); return }
+  if(!hoverU||busy) return;
   const sg=+hoverU.dataset.seg, tw=hoverU.dataset.tw||'';
   let p=PAGES.findIndex(x=>x.s===sg&&x.tw===tw); if(p<0) p=PAGES.findIndex(x=>x.s===sg); if(p<0) return;
   const i=STEPS.findIndex(x=>x.p===p); if(i>=0&&i!==at) goto(i);
