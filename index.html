@@ -688,10 +688,14 @@ function linkAt(pt){
 $('#sky').addEventListener('mousemove',e=>{ if(!st.watering) $('#sky').style.cursor=linkAt(svgPt(e))?'pointer':'' });
 $('#sky').addEventListener('click',e=>{
   if(!st.watering){const l=linkAt(svgPt(e)); if(l) leave(l); return;}
-  const pt=svgPt(e); water(pt);
-  if(st.busy) return;
-  const step=pick(pt); if(step){st.busy=true;setTimeout(()=>run(step),550)}
 });
+/* 물주기: 누르는 순간 물이 나오고, 꾹 누르고 있으면 계속 나오며 자람 (마우스를 움직이면 그 자리로) */
+function pour(pt){ water(pt); if(st.busy) return; const step=pick(pt); if(step){st.busy=true;setTimeout(()=>run(step),550)} }
+let holdT=null, holdPt=null;
+const stopHold=()=>{clearInterval(holdT);holdT=null};
+$('#sky').addEventListener('pointerdown',e=>{ if(!st.watering) return; holdPt=svgPt(e); pour(holdPt); stopHold(); holdT=setInterval(()=>pour(holdPt),420) });
+$('#sky').addEventListener('pointermove',e=>{ if(holdT) holdPt=svgPt(e) });
+['pointerup','pointerleave','pointercancel'].forEach(t=>$('#sky').addEventListener(t,stopHold));
 /* 전부 펼치기: 물주기는 작아지고 전부 펼치기가 활성화, 남은 단계를 빠르게 전부 */
 hitA.addEventListener('click',()=>{if(st.mode==='all'){setMode(null);return} setMode('all'); runAll()});
 addEventListener('keydown',e=>{if(e.key==='Escape')setMode(null); if(e.key==='r'||e.key==='R')location.reload()});
