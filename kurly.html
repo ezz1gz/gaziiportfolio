@@ -288,7 +288,7 @@ function toMain(){ if(leaving) return; leaving=true; scope.style.display='none';
     rects.forEach(r=>r.setAttribute('width',668+(1920-668)*e));
     ['x','y','width','height'].forEach((k,n)=>camEl.setAttribute(k,b0[n]+(b1[n]-b0[n])*e));
     camEl.setAttribute('viewBox',v0.map((v,n)=>v+(b1[n]-v)*e).join(' '));
-    if(t<1) requestAnimationFrame(f); else { try{sessionStorage.setItem('inner','1')}catch(e){} location.href='index.html' } })(t0);
+    if(t<1) requestAnimationFrame(f); else { try{sessionStorage.setItem('inner','1');sessionStorage.setItem('fromDetail','1')}catch(e){} location.href='index.html' } })(t0);
 }
 const go=d=>{ if(d>0&&at===N-1&&!busy){toMain();return}
   const n=Math.max(0,Math.min(N-1,at+d)); if(n!==at&&!busy) goto(n)};
