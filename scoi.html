@@ -341,9 +341,13 @@ function toMain(){ if(leaving) return; leaving=true; scope.style.display='none';
 const go=d=>{ if(d>0&&at===N-1&&!busy){toMain();return}
   const n=Math.max(0,Math.min(N-1,at+d)); if(n!==at&&!busy) goto(n)};
 let acc=0,last=0;
-let Z=1;
 const overLeft=e=>{const b=svg.getBoundingClientRect(); return e.clientX<b.left+b.width*668/1920};
-addEventListener('wheel',e=>{ if(overLeft(e)){ Z=Math.max(.6,Math.min(5,Z*Math.exp(e.deltaY*.0015))); return }
+// 왼쪽 가지 영역의 휠: 페이지는 그대로, 카메라만 이전/다음 단계로 옮겨 비춤 (보고 클릭해서 이동)
+let camS=null, lacc=0, llast=0;
+function camTo(k){ const list=units.filter(u=>+u.dataset.seg===k&&u.classList.contains('on')); if(!list.length) return false; camS=k; want=frameFor(list); return true }
+addEventListener('wheel',e=>{ if(overLeft(e)){ const t=Date.now(); if(t-llast>250) lacc=0; llast=t; lacc+=e.deltaY;
+    if(Math.abs(lacc)>60){ const d=Math.sign(lacc); lacc=0; const top=Math.max(Math.floor(maxR/10),cur/10|0);
+      const k=Math.max(0,Math.min(top,(camS??(cur/10|0))+d)); camTo(k) } return }
 const t=Date.now(); if(t-last>250)acc=0; last=t; acc+=e.deltaY; if(Math.abs(acc)>60&&!busy){go(Math.sign(acc));acc=0}},{passive:true});
 let ty0=null; addEventListener('touchstart',e=>ty0=e.touches[0].clientY,{passive:true});
 addEventListener('touchend',e=>{const d=ty0-e.changedTouches[0].clientY; if(Math.abs(d)>40) go(Math.sign(d))},{passive:true});
@@ -371,7 +375,7 @@ function setGrowth(s,tw){
   try{const d=JSON.parse(localStorage.getItem('gaji-tree')||'null')||{}; d.young=4; d.rank=d.rank||{}; maxR=Math.max(maxR,r,d.rank[PKEY]??-1); d.rank[PKEY]=maxR; localStorage.setItem('gaji-tree',JSON.stringify(d))}catch(e){maxR=Math.max(maxR,r)}
   const focus=units.filter(u=>tw?(+u.dataset.seg===s&&u.dataset.tw===tw):(+u.dataset.seg===s&&u.dataset.role==='main'));
   const stem=units.filter(u=>+u.dataset.seg===s&&u.dataset.role==='main');
-  want=frameFor(focus.concat(stem)); if(!view) view=want.map((v,i)=>i===2||i===3?v*1.8:v-want[i+2]*.4||v);
+  camS=null; want=frameFor(focus.concat(stem)); if(!view) view=want.map((v,i)=>i===2||i===3?v*1.8:v-want[i+2]*.4||v);
   tags(s,tw);
   const M=maxR, ms=Math.floor(M/10);
   const todo=units.filter(u=>!u.classList.contains('on')&&(+u.dataset.seg<ms||(u.dataset.role==='main'&&+u.dataset.seg<=ms)||uRank(u)<=M));
@@ -410,7 +414,7 @@ function tags(s,tw){
   });
 }
 const twCount=k=>new Set(units.filter(u=>+u.dataset.seg===k&&u.dataset.tw).map(u=>u.dataset.tw)).size;
-function cam(){ if(!view||!want||leaving) return; const W=want[2]*Z,H=want[3]*Z,tg=[want[0]+want[2]/2-W/2,want[1]+want[3]/2-H/2,W,H]; for(let i=0;i<4;i++) view[i]+=(tg[i]-view[i])*.08; camEl.setAttribute('viewBox',view.map(v=>v.toFixed(2)).join(' ')) }
+function cam(){ if(!view||!want||leaving) return; const W=want[2],H=want[3],tg=[want[0]+want[2]/2-W/2,want[1]+want[3]/2-H/2,W,H]; for(let i=0;i<4;i++) view[i]+=(tg[i]-view[i])*.08; camEl.setAttribute('viewBox',view.map(v=>v.toFixed(2)).join(' ')) }
 
 /* 주소 #overview #decision #experience 로 해당 단계 첫 페이지 */
 const H={overview:0,decision:1,experience:2,'looking-back':3};
