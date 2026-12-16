@@ -461,14 +461,15 @@
 
 <script>
 function leave(u){document.body.style.transition='opacity .35s ease';document.body.style.opacity=0;setTimeout(()=>location.href=u,350)}
+const FROM_INTRO=/from=intro/.test(location.search);
 (()=>{let seen=false;try{seen=!!localStorage.getItem('intro-seen')}catch(e){}
-  if(/from=intro/.test(location.search)){try{localStorage.setItem('intro-seen','1');localStorage.removeItem('gaji-tree')}catch(e){}} // 온보딩 끝 = 씨앗부터 새로
+  if(FROM_INTRO){try{localStorage.setItem('intro-seen','1');localStorage.removeItem('gaji-tree');history.replaceState(null,'',location.pathname)}catch(e){}} // 온보딩 끝 = 씨앗부터 새로
   else if(!seen){document.body.style.opacity=0;location.replace('onboarding.html')}})();
 let fromDetail=false; try{fromDetail=!!sessionStorage.getItem('fromDetail');sessionStorage.removeItem('fromDetail')}catch(e){}
-if(!/from=intro/.test(location.search)&&!fromDetail) document.body.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease'});
+if(!FROM_INTRO&&!fromDetail) document.body.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease'});
 else if(fromDetail) [...document.querySelectorAll('#stage>*')].filter(e=>!/^(defs|rect|image)$/.test(e.tagName)&&!['tree','ground','splash','tooltip'].includes(e.id)).forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:500,delay:80,easing:'ease',fill:'backwards'})); // 상세에서 돌아옴: 나무와 도트는 그대로, 글자·버튼만 살짝
 else [...document.querySelectorAll('#stage>*')].filter(e=>!/^(defs|rect)$/.test(e.tagName)||e.id).filter(e=>!['ground','splash','tooltip'].includes(e.id)).forEach((e,i)=>e.animate([{opacity:0},{opacity:1}],{duration:900,delay:100,easing:'ease',fill:'backwards'})); // 온보딩 하얀 바닥에서 끊김 없이 이어짐
-addEventListener('pageshow',e=>{if(e.persisted)document.body.style.opacity=1});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); // 뒤로 가기로 돌아와도 상세에서 자란 만큼 다시 보이게
 
 {
 const NS='http://www.w3.org/2000/svg';
