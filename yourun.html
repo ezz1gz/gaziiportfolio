@@ -326,7 +326,10 @@ function toMain(){ if(leaving) return; leaving=true;
 const go=d=>{ if(d>0&&at===N-1&&!busy){toMain();return}
   const n=Math.max(0,Math.min(N-1,at+d)); if(n!==at&&!busy) goto(n)};
 let acc=0,last=0;
-addEventListener('wheel',e=>{const t=Date.now(); if(t-last>250)acc=0; last=t; acc+=e.deltaY; if(Math.abs(acc)>60&&!busy){go(Math.sign(acc));acc=0}},{passive:true});
+let Z=1;
+const overLeft=e=>{const b=svg.getBoundingClientRect(); return e.clientX<b.left+b.width*668/1920};
+addEventListener('wheel',e=>{ if(overLeft(e)){ Z=Math.max(.6,Math.min(5,Z*Math.exp(e.deltaY*.0015))); return }
+const t=Date.now(); if(t-last>250)acc=0; last=t; acc+=e.deltaY; if(Math.abs(acc)>60&&!busy){go(Math.sign(acc));acc=0}},{passive:true});
 let ty0=null; addEventListener('touchstart',e=>ty0=e.touches[0].clientY,{passive:true});
 addEventListener('touchend',e=>{const d=ty0-e.changedTouches[0].clientY; if(Math.abs(d)>40) go(Math.sign(d))},{passive:true});
 $('#up').onclick=()=>go(-1); $('#down').onclick=()=>go(1);
@@ -392,7 +395,7 @@ function tags(s,tw){
   });
 }
 const twCount=k=>new Set(units.filter(u=>+u.dataset.seg===k&&u.dataset.tw).map(u=>u.dataset.tw)).size;
-function cam(){ if(!view||!want) return; for(let i=0;i<4;i++) view[i]+=(want[i]-view[i])*.05; camEl.setAttribute('viewBox',view.map(v=>v.toFixed(2)).join(' ')) }
+function cam(){ if(!view||!want) return; const W=want[2]*Z,H=want[3]*Z,tg=[want[0]+want[2]/2-W/2,want[1]+want[3]/2-H/2,W,H]; for(let i=0;i<4;i++) view[i]+=(tg[i]-view[i])*.08; camEl.setAttribute('viewBox',view.map(v=>v.toFixed(2)).join(' ')) }
 
 /* 주소 #overview #decision #experience 로 해당 단계 첫 페이지 */
 const H={overview:0,decision:1,experience:2,'looking-back':3};
