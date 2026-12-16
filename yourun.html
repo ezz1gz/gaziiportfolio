@@ -376,7 +376,7 @@ function setGrowth(s,tw){
   const todo=units.filter(u=>!u.classList.contains('on')&&(+u.dataset.seg<ms||(u.dataset.role==='main'&&+u.dataset.seg<=ms)||uRank(u)<=M));
   growing=growing.then(async()=>{
     await new Promise(r=>setTimeout(r,300));
-    for(const u of todo){ if(cur<r) return; await grow(u,u.dataset.role==='main'?.3:.45) }
+    let pr=null; for(const u of todo){ if(cur<r) return; if(u.classList.contains('on')) continue; if(pr==='main'&&u.dataset.role!=='main') await new Promise(r=>setTimeout(r,450)); pr=u.dataset.role; /* 이미 자란 조각은 다시 그리지 않음 */ await grow(u,u.dataset.role==='main'?.3:.45); revealTags() }
   });
 }
 /* 줄기 옆 단계 이름(지금 단계는 검정, 지난 단계는 회색), 잔가지 끝 A. B. */
@@ -396,17 +396,23 @@ function tags(s,tw){
     t.setAttribute('x',tx); t.setAttribute('y',ty+(ny>0.3?6:ny<-0.3?0:3));
     t.setAttribute('text-anchor',Math.abs(nx)<.3?'middle':nx>0?'start':'end');
     t.setAttribute('font-size','8'); t.setAttribute('fill',k===s?'black':'#AAAAAA'); t.textContent=NAMES[k]; t.dataset.s=k; g.appendChild(t);
-    if(k===s) t.animate([{opacity:0},{opacity:1}],{duration:600,delay:400,fill:'backwards'});
   }
   const names=[...new Set(units.filter(u=>+u.dataset.seg===s&&u.dataset.tw).map(u=>u.dataset.tw))];
-  if(names.length<2) return; // 잔가지가 하나뿐이면 이름 없음
+  if(names.length<2) return revealTags(true); // 잔가지가 하나뿐이면 이름 없음
   names.filter(n=>n<=(tw||'@')).forEach(name=>{
     const tu=units.filter(u=>+u.dataset.seg===s&&u.dataset.tw===name), e=tu[tu.length-1];
     const pt=e.getPointAtLength(e.getTotalLength()), t=document.createElementNS(NS,'text');
     t.setAttribute('x',pt.x+3); t.setAttribute('y',pt.y-3); t.setAttribute('font-size','7');
-    t.setAttribute('fill',name===tw?'black':'#AAAAAA'); t.textContent=name+'.'; g.appendChild(t);
-    if(name===tw) t.animate([{opacity:0},{opacity:1}],{duration:500,delay:900,fill:'backwards'});
+    t.setAttribute('fill',name===tw?'black':'#AAAAAA'); t.textContent=name+'.'; t.dataset.ts=s; t.dataset.tw=name; g.appendChild(t);
   });
+  revealTags(true);
+}
+function revealTags(first){ // 다 자란 것의 이름만 보이기
+  for(const t of $$('#tags text')){
+    const list=t.dataset.s!==undefined?units.filter(u=>+u.dataset.seg===+t.dataset.s&&u.dataset.role==='main'):units.filter(u=>+u.dataset.seg===+t.dataset.ts&&u.dataset.tw===t.dataset.tw);
+    const ready=list.every(u=>u.classList.contains('on'));
+    if(!ready){t.style.opacity=0;t._h=1} else if(t._h||first===undefined&&t.style.opacity==='0'){t._h=0;t.style.opacity='';t.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease'})}
+  }
 }
 const twCount=k=>new Set(units.filter(u=>+u.dataset.seg===k&&u.dataset.tw).map(u=>u.dataset.tw)).size;
 function cam(){ if(!view||!want||leaving) return; const W=want[2],H=want[3],tg=[want[0]+want[2]/2-W/2,want[1]+want[3]/2-H/2,W,H]; for(let i=0;i<4;i++) view[i]+=(tg[i]-view[i])*.08; camEl.setAttribute('viewBox',view.map(v=>v.toFixed(2)).join(' ')) }
