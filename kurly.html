@@ -290,7 +290,12 @@ function toMain(){ if(leaving) return; leaving=true; scope.style.display='none';
     camEl.setAttribute('viewBox',v0.map((v,n)=>v+(b1[n]-v)*e).join(' '));
     if(t<1) requestAnimationFrame(f); else { try{sessionStorage.setItem('inner','1');sessionStorage.setItem('fromDetail','1')}catch(e){} location.href='index.html' } })(t0);
 }
-const go=d=>{ if(d>0&&at===N-1&&!busy){toMain();return}
+let exitN=0, exitT=0;
+const go=d=>{ if(d>0&&at===N-1&&!busy){ // 마지막 페이지: 세 번 더 내려야 메인으로 (가지 쪽 휠과 헷갈리지 않게)
+    const t=Date.now(); if(t-exitT<400) return; if(t-exitT>1800) exitN=0; exitT=t; exitN++;
+    $('#down').animate([{transform:'translateY(0)'},{transform:'translateY(8px)'},{transform:'translateY(0)'}],{duration:350});
+    if(exitN>=3){exitN=0;toMain()} return}
+  exitN=0;
   const n=Math.max(0,Math.min(N-1,at+d)); if(n!==at&&!busy) goto(n)};
 let acc=0,last=0;
 const overLeft=e=>{const b=svg.getBoundingClientRect(); return e.clientX<b.left+b.width*668/1920};
