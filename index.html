@@ -463,7 +463,7 @@
 function leave(u){document.body.style.transition='opacity .35s ease';document.body.style.opacity=0;setTimeout(()=>location.href=u,350)}
 const FROM_INTRO=/from=intro/.test(location.search);
 (()=>{let seen=false;try{seen=!!localStorage.getItem('intro-seen')}catch(e){}
-  if(FROM_INTRO){try{localStorage.setItem('intro-seen','1');localStorage.removeItem('gaji-tree');history.replaceState(null,'',location.pathname)}catch(e){}} // 온보딩 끝 = 씨앗부터 새로
+  if(FROM_INTRO){try{localStorage.setItem('intro-seen','1');localStorage.removeItem('gazii-tree');history.replaceState(null,'',location.pathname)}catch(e){}} // 온보딩 끝 = 씨앗부터 새로
   else if(!seen){document.body.style.opacity=0;location.replace('onboarding.html')}})();
 let fromDetail=false; try{fromDetail=!!sessionStorage.getItem('fromDetail');sessionStorage.removeItem('fromDetail')}catch(e){}
 if(!FROM_INTRO&&!fromDetail) document.body.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease'});
@@ -576,7 +576,7 @@ async function stageStep(p){
   await growAll(units.filter(u=>u.dataset.role!=='main'));
 }
 /* 메인과 상세 페이지가 같은 나무 상태를 나눠 씀 */
-const KEY='gaji-tree';
+const KEY='gazii-tree';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({pre:st.pre,young:st.young,rank:RANK}))}catch(e){}}
 function restore(){
   let d=null; try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}

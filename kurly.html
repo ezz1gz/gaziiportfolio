@@ -330,7 +330,7 @@ const uRank=u=>rank(+u.dataset.seg,u.dataset.tw||'');
 let cur=-1, maxR=-1;
 function setGrowth(s,tw){
   const r=rank(s,tw); if(r===cur) return; const prev=cur; cur=r;
-  try{const d=JSON.parse(localStorage.getItem('gaji-tree')||'null')||{}; d.young=4; d.rank=d.rank||{}; maxR=Math.max(maxR,r,d.rank[PKEY]??-1); d.rank[PKEY]=maxR; localStorage.setItem('gaji-tree',JSON.stringify(d))}catch(e){maxR=Math.max(maxR,r)}
+  try{const d=JSON.parse(localStorage.getItem('gazii-tree')||'null')||{}; d.young=4; d.rank=d.rank||{}; maxR=Math.max(maxR,r,d.rank[PKEY]??-1); d.rank[PKEY]=maxR; localStorage.setItem('gazii-tree',JSON.stringify(d))}catch(e){maxR=Math.max(maxR,r)}
   const focus=units.filter(u=>tw?(+u.dataset.seg===s&&u.dataset.tw===tw):(+u.dataset.seg===s&&u.dataset.role==='main'));
   const stem=units.filter(u=>+u.dataset.seg===s&&u.dataset.role==='main');
   camS=null; want=frameFor(focus.concat(stem)); if(!view) view=want.map((v,i)=>i===2||i===3?v*1.8:v-want[i+2]*.4||v);
@@ -424,7 +424,7 @@ $('#hit-left').addEventListener('click',e=>{ const tg=tagAt(e);
   const i=STEPS.findIndex(x=>x.p===p); if(i>=0&&i!==at) goto(i);
 });
 $('#hit-left').addEventListener('mouseleave',()=>{scope.style.display='none';SC.c=null});
-function savedStep(){try{const r=JSON.parse(localStorage.getItem('gaji-tree')||'null')?.rank?.[PKEY];if(!(r>=0))return 0;let k=0;STEPS.forEach((x,i)=>{const pg=PAGES[x.p];if(rank(pg.s,pg.tw)<=r)k=i});return k}catch(e){return 0}}
+function savedStep(){try{const r=JSON.parse(localStorage.getItem('gazii-tree')||'null')?.rank?.[PKEY];if(!(r>=0))return 0;let k=0;STEPS.forEach((x,i)=>{const pg=PAGES[x.p];if(rank(pg.s,pg.tw)<=r)k=i});return k}catch(e){return 0}}
 goto(Math.max(0,hashStep()??savedStep())); (function tick(){cam();requestAnimationFrame(tick)})();
 }
 </script>
